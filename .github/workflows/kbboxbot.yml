@@ -1,4 +1,4 @@
-name: Sport-Kb.bot Auto Update
+name: KB BOX TV Auto Update
 
 on:
   schedule:
@@ -14,59 +14,52 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-
   update:
-
-    name: Sport-Kb.bot
-
     runs-on: ubuntu-latest
-
     timeout-minutes: 40
 
     steps:
-
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-          cache: pip
+          python-version: '3.11'
 
-      - name: Install Packages
+      - name: Install Requirements
         run: |
+          python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Create Output Folder
-        run: |
-          mkdir -p output
-
-      - name: Run Sport-Kb.bot
+      - name: Generate KB BOX TV Playlist
         env:
           SPORT_API_URL: ${{ secrets.SPORT_API_URL }}
-
         run: |
           python kb_box_tv.py
 
-      - name: Commit Updated Playlist
+      - name: Check Playlist
         run: |
+          if [ ! -f output/kb_box_tv.m3u ]; then
+            echo "ERROR: Playlist file not found!"
+            exit 1
+          fi
 
+          echo "Playlist generated successfully."
+          wc -l output/kb_box_tv.m3u
+
+      - name: Commit and Push
+        run: |
           git config user.name "github-actions[bot]"
-
-          git config user.email \
-          "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add output/kb_box_tv.m3u
 
           if git diff --cached --quiet; then
-
-            echo "No changes detected."
-
+            echo "No changes to commit."
           else
-
-            git commit -m "Sport-Kb.bot Auto Update"
-
+            git commit -m "Update KB BOX TV playlist"
             git push
-
-          fifi
+          fi
