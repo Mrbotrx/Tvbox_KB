@@ -1,0 +1,72 @@
+name: Sport-Kb.bot Auto Update
+
+on:
+  schedule:
+    - cron: '0 */8 * * *'
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: KB-BOX-TV
+  cancel-in-progress: false
+
+jobs:
+
+  update:
+
+    name: Sport-Kb.bot
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 30
+
+    steps:
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install Packages
+        run: |
+          pip install -r requirements.txt
+
+      - name: Create Output Folder
+        run: |
+          mkdir -p output
+
+      - name: Run Sport-Kb.bot
+        env:
+          SPORT_API_URL: ${{ secrets.SPORT_API_URL }}
+          SPORT_EPG_URL: ${{ secrets.SPORT_EPG_URL }}
+        run: |
+          python kb_box_tv.py
+
+      - name: Commit Updated Playlist
+        run: |
+
+          git config user.name "github-actions[bot]"
+
+          git config user.email \
+          "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add output/kb_box_tv.m3u
+
+          if git diff --cached --quiet; then
+
+            echo "No changes detected."
+
+          else
+
+            git commit -m "Sport-Kb.bot Auto Update"
+
+            git push
+
+          fi
