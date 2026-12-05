@@ -21,7 +21,7 @@ jobs:
 
     runs-on: ubuntu-latest
 
-    timeout-minutes: 30
+    timeout-minutes: 40
 
     steps:
 
@@ -45,7 +45,7 @@ jobs:
       - name: Run Sport-Kb.bot
         env:
           SPORT_API_URL: ${{ secrets.SPORT_API_URL }}
-          SPORT_EPG_URL: ${{ secrets.SPORT_EPG_URL }}
+
         run: |
           python kb_box_tv.py
 
@@ -69,4 +69,4 @@ jobs:
 
             git push
 
-          fi
+          fifi
